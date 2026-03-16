@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Final Page</title>
+
+  <!-- Soft, emotional font -->
+  <link href="https://fonts.googleapis.com/css2?family=Playwrite+NZ+Basic&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #15151f, #0b0b10);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .essay {
+      max-width: 720px;
+      animation: fadeIn 1.2s ease;
+    }
+
+    .final-container {
+  max-width: 700px;
+  margin: auto;
+  padding: 80px 24px;
+  text-align: center;
+}
+
+.paragraph {
+  display: none;
+  box-sizing: border-box;
+  font-family: 'Playwrite NZ Basic', cursive;
+  font-size: 1.15rem;
+  line-height: 2;
+  letter-spacing: 0.3px;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.paragraph-title {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  opacity: 0.5;
+  margin-bottom: 18px;
+}
+
+
+.paragraph.active {
+  display: block;
+  opacity: 1;
+}
+
+.next-btn {
+  margin-top: 40px;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.4);
+  color: white;
+  padding: 10px 22px;
+  border-radius: 30px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.next-btn:hover {
+  opacity: 1;
+}
+
+
+    .controls {
+      margin-top: 50px;
+    }
+
+    button {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.7);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+
+    button:hover {
+      opacity: 1;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0 }
+      to { opacity: 1 }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Final page container -->
+  <div class="final-container">
+
+  <div class="paragraph active">
+    This is a public-friendly final page for the layout demo.
+  </div>
+
+  <div class="paragraph">
+    <div class="paragraph-title">Sample Note</div>
+    Use these lines to show how long text fades in.</br>
+    Replace each sentence with your own story.</br>
+    Keep the spacing comfortable on mobile.</br>
+    This content is intentionally generic for public use.
+  </div>
+
+  <div class="paragraph">
+    <div class="paragraph-title">Another Section</div>
+    John Doe is used as a placeholder name.</br>
+    Swap in your project name or author.</br>
+    The layout remains the same.</br>
+    Only the text changes.
+  </div>
+
+  <div class="paragraph">
+    <div class="paragraph-title">Thanks</div>
+    Thank you for checking out this template.</br>
+    Feel free to customize the copy.</br>
+    Keep the tone clear and friendly.</br>
+    Short lines are easier to read.
+  </div>
+
+  <div class="paragraph">
+    <div class="paragraph-title">Wrap Up</div>
+    This is the final section for the demo.</br>
+    Replace it with your own ending.</br>
+    The layout will still work nicely.</br>
+    That is all for now.
+  </div>
+
+    <div class="paragraph">
+      The end.</br>
+
+      Entirely made from scratch, for John Doe.
+  </div>
+
+  <!-- Advances through paragraphs -->
+  <button class="next-btn" onclick="nextParagraph()">Next</button>
+
+</div>
+
+ <!-- Background audio for final page -->
+ <audio id="finalAudio" src="assets/music/final-song.mp3" preload="auto"></audio>
+
+
+<!-- Core JS: paragraph reveal + audio fade-in -->
+<script>
+let currentPara = 0;
+const paras = document.querySelectorAll('.paragraph');
+const audio = document.getElementById('finalAudio');
+
+let musicStarted = false;
+
+function startMusic() {
+  if (musicStarted) return;
+  musicStarted = true;
+
+  audio.volume = 0;
+  audio.play();
+
+  let v = 0;
+  const fade = setInterval(() => {
+    if (v < 0.8) {
+      v += 0.02;
+      audio.volume = v;
+    } else {
+      clearInterval(fade);
+    }
+  }, 100);
+}
+
+function nextParagraph() {
+  startMusic();
+
+  paras[currentPara].classList.remove('active');
+  currentPara++;
+
+  if (currentPara < paras.length) {
+    paras[currentPara].classList.add('active');
+  } else {
+  document.querySelector('.next-btn').style.display = 'none';
+}
+}
+</script>
+
+
+
+</body>
+</html>

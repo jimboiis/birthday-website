@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timeline Demo</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      background: #0f0f14;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 40px 20px;
+      text-align: center;
+      animation: fadeIn 1.2s ease;
+    }
+
+    header h1 { font-size: 2.8rem; margin-bottom: 10px; }
+    header p { opacity: 0.8; }
+
+    .timeline {
+      max-width: 1100px;
+      margin: auto;
+      padding: 40px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 25px;
+    }
+
+    .memory {
+      background: rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.3s ease, background 0.3s ease;
+      animation: slideUp 0.8s ease;
+    }
+
+    .memory:hover { transform: translateY(-6px); background: rgba(255,255,255,0.12); }
+
+    .memory img, .memory video {
+      width: 100%;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .date { font-size: 0.9rem; opacity: 0.7; }
+    .desc { margin-top: 6px; font-size: 0.95rem; }
+
+    /* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 50;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+
+.modal-content {
+  width: 90%;
+  max-width: 380px;
+  aspect-ratio: 9 / 16; /* Instagram / TikTok */
+  background: #000;
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.modal img,
+.modal video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none; /* JS will toggle */
+}
+
+
+.controls {
+  position: absolute;
+  bottom: 10px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.controls button {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  padding: 6px 12px;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+    /* Music Player */
+    .player {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px);
+      padding: 12px 18px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: fadeIn 1.5s ease;
+    }
+
+    .player button {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .year {
+  grid-column: 1 / -1;
+  font-size: 1.4rem;
+  font-weight: 600;
+  opacity: 0.6;
+  margin: 40px 0 10px;
+}
+.year::after {
+  content: '';
+  display: block;
+  width: 60px;
+  height: 2px;
+  background: rgba(255,255,255,0.2);
+  margin-top: 8px;
+}
+.progress-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 10;
+}
+
+.progress-segment {
+  flex: 1;
+  height: 3px;
+  background: rgba(255,255,255,0.3);
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: white;
+}
+.memory.locked {
+  opacity: 0.35;
+  pointer-events: none;
+}
+/* 2023 words section */
+.words-only {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin: 60px 0;
+}
+
+.words-only h2 {
+  opacity: 0.8;
+  margin-bottom: 20px;
+}
+
+.words-only button {
+  padding: 10px 28px;
+  border-radius: 25px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.4);
+  color: white;
+  cursor: pointer;
+}
+
+.words-only button:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+/* Modal overlay */
+.words-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* Show state */
+.words-modal.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Modal box */
+.words-box {
+  max-width: 500px;
+  padding: 40px;
+  background: #111;
+  border-radius: 20px;
+  text-align: center;
+}
+
+.words-box h3 {
+  margin-bottom: 20px;
+}
+
+.words-box p {
+  line-height: 1.6;
+  opacity: 0.9;
+  position: relative;
+}
+
+.words-box p.soft {
+  margin-top: 20px;
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.words-box button {
+  margin-top: 30px;
+  padding: 10px 30px;
+  border-radius: 25px;
+  border: none;
+  cursor: pointer;
+}
+.memory video {
+  object-fit: cover;
+  pointer-events: none; /* so click goes to the card */
+}
+.close-x {
+  position: absolute;
+  top: 15px;
+  right: 18px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.4rem;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.close-x:hover {
+  opacity: 1;
+}
+
+
+
+@keyframes fadeWords {
+  to {
+    opacity: 1;
+  }
+}
+
+
+
+    @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+    @keyframes slideUp { from {opacity:0; transform:translateY(20px)} to {opacity:1; transform:translateY(0)} }
+  </style>
+</head>
+<body>
+<!-- Modal: full-screen slideshow viewer -->
+<div class="modal" id="modal" onclick="closeModal(event)">
+  <div class="modal-content">
+
+    <!-- Progress bar for slides -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Active media slot (JS swaps src) -->
+    <img id="modalImg">
+    <video id="modalVideo" playsinline muted></video>
+
+    <!-- Manual navigation controls -->
+    <div class="controls">
+      <button onclick="prevSlide()">⏮</button>
+      <button onclick="nextSlide()">⏭</button>
+    </div>
+
+  </div>
+</div>
+
+
+
+<!-- Page header / title -->
+<header>
+  <h1>John Doe Timeline</h1>
+  <p>A public-ready layout demo with sample media.</p>
+</header>
+
+<!-- Timeline grid (all memory cards live here) -->
+<section class="timeline">
+  <!-- YEAR SEPARATOR -->
+  <div class="year">2021 - Sample Year One</div>
+  <!-- SAMPLE MEMORY CARD (SINGLE IMAGE) -->
+<!-- MODAL -->
+<div class="memory locked"
+     data-id="2021-01"
+     onclick="handleMemoryClick(this, [
+       'assets/images/placeholders/video-repl-1.jpg'
+     ])">
+
+  <img src="assets/images/placeholders/video-repl-1.jpg" alt="memory" />
+  <div class="date">Sample Date</div>
+  <div class="desc">Sample caption for John Doe.</div>
+
+</div>
+
+
+  <!-- SAMPLE MEMORY CARD (SLIDESHOW) -->
+  <div class="memory locked"
+     data-id="2021-02"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2021/pic1.jpg',
+    'assets/images/placeholders/video-repl-3.jpg'
+  ])">
+    <img src="assets/images/2021/pic1.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  
+  </div>
+
+   <div class="memory locked"
+     data-id="2021-03"
+     onclick="handleMemoryClick(this, [
+    'assets/images/placeholders/video-repl-4.jpg',
+    'assets/images/placeholders/video-repl-5.jpg',
+    'assets/images/placeholders/video-repl-6.jpg',
+    'assets/images/placeholders/video-repl-7.jpg',
+    'assets/images/2021/pic7.jpg',
+    'assets/images/2021/pic4.jpg',
+    'assets/images/2021/pic2.jpg'
+  ])">
+    <img src="assets/images/placeholders/video-repl-8.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+  
+
+  <!-- YEAR SEPARATOR -->
+  <div class="year">2022 - Sample Year Two</div>
+   <div class="memory locked"
+     data-id="2022-01"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2022/pic1.jpg',
+    'assets/images/2022/pic2.jpg',
+    'assets/images/2022/pic14.jpg',
+    'assets/images/2022/pic12.jpg',
+    'assets/images/2022/pic13.jpg',
+    'assets/images/2022/pic16.jpg',
+    'assets/images/2022/pic17.jpg',
+    'assets/images/2022/pic18.jpg',
+    'assets/images/2022/pic19.jpg',
+    'assets/images/2022/pic20.jpg',
+    'assets/images/2022/pic21.jpg',
+    
+  ])">
+      <img src="assets/images/2022/pic19.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+  
+   <div class="memory locked"
+     data-id="2022-02"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2022/pic3.jpg',
+    'assets/images/2022/pic4.jpg',
+    'assets/images/2022/pic6.jpg',
+    'assets/images/2022/pic5.jpg',
+    'assets/images/2022/pic8.jpg',
+    'assets/images/2022/pic9.jpg',
+  ])">
+      <img src="assets/images/2022/pic9.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+    
+   <div class="memory locked"
+     data-id="2022-03"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2022/pic22.jpg',
+    'assets/images/2022/pic27.jpg',
+    'assets/images/2022/pic26.jpg',
+    'assets/images/2022/pic25.jpg',
+    'assets/images/2022/pic24.jpg',
+    'assets/images/2022/pic23.jpg',
+    'assets/images/2022/pic30.jpg',
+    'assets/images/2022/pic28.jpg',
+    'assets/images/2022/pic29.jpg',
+  ])">
+      <img src="assets/images/2022/pic29.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+
+  <!-- YEAR SEPARATOR -->
+<div class="year">2023 - Sample Year Three</div>
+
+<!-- Text-only section trigger (opens modal) -->
+<div class="words-only">
+  <h2>Public notes for this section.</h2>
+  <button onclick="openWords()">Read sample note</button>
+</div>
+
+
+
+  
+  <!-- YEAR SEPARATOR -->
+  <div class="year">2024 - Sample Year Four</div>
+<div class="memory locked"
+     data-id="2024-01"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2024/pic16.jpg',
+    'assets/images/2024/pic17.jpg',
+  ])">
+      <img src="assets/images/2024/pic1.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  
+  </div>
+  
+  <div class="memory locked"
+     data-id="2024-02"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2024/pic22.jpg',
+    'assets/images/2024/pic21.jpg',
+    'assets/images/2024/pic20.jpg',
+    'assets/images/2024/pic28.jpg',
+    'assets/images/2024/pic23.jpg',
+    'assets/images/2024/pic24.jpg',
+    'assets/images/2024/pic26.jpg',
+    'assets/images/2024/pic28.jpg',
+  ])">
+      <img src="assets/images/2024/pic26.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  
+  </div>
+    <div class="memory locked"
+     data-id="2024-03"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2024/pic7.jpg',
+    'assets/images/2024/pic8.jpg',
+    'assets/images/2024/pic9.jpg',
+    'assets/images/2024/pic10.jpg',
+    'assets/images/2024/pic13.jpg',
+    'assets/images/2024/pic14.jpg',
+  ])">
+      <img src="assets/images/2024/pic15.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+
+  <div class="memory locked"
+     data-id="2024-04"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2024/pic31.jpg',
+    'assets/images/2024/pic32.jpg',
+    'assets/images/2024/pic33.jpg',
+    'assets/images/2024/pic34.jpg',
+    'assets/images/2024/pic39.jpg',
+    'assets/images/2024/pic38.jpg',
+    'assets/images/2024/pic37.jpg',
+    'assets/images/2024/pic40.jpg',
+    'assets/images/2024/pic41.jpg',
+    'assets/images/2024/pic36.jpg',
+    'assets/images/2024/pic18.jpg',
+    'assets/images/2024/pic4.jpg',
+    'assets/images/2024/pic6.jpg',
+    'assets/images/2024/pic55.jpg',
+    'assets/images/2024/pic56.jpg',
+  ])">
+      <img src="assets/images/2024/pic35.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+
+    <div class="memory locked"
+     data-id="2024-05"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2024/pic43.jpg',
+    'assets/images/2024/pic44.jpg',
+    'assets/images/2024/pic45.jpg',
+    'assets/images/2024/pic47.jpg',
+    'assets/images/2024/pic46.jpg',
+  ])">
+      <img src="assets/images/2024/pic44.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+
+    <div class="memory locked"
+     data-id="2024-06"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2024/pic48.jpg',
+    'assets/images/2024/pic49.jpg',
+    'assets/images/2024/pic50.jpg',
+    'assets/images/2024/pic51.jpg',
+    'assets/images/2024/pic52.jpg',
+    'assets/images/2024/pic53.jpg'
+  ])">
+      <img src="assets/images/2024/pic53.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+
+  <!-- YEAR SEPARATOR -->
+  <div class="year">2025 - Sample Year Five</div>
+<div class="memory locked"
+     data-id="2025-01"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2025/pic6.jpg',
+    'assets/images/2025/pic7.jpg',
+    'assets/images/2025/pic8.jpg',
+    'assets/images/2025/pic33.jpg',
+    'assets/images/2025/pic34.jpg',
+    'assets/images/2025/pic35.jpg',
+    'assets/images/2025/pic39.jpg',
+    'assets/images/2025/pic9.jpg',
+    'assets/images/2025/pic10.jpg',
+  ])">
+      <img src="assets/images/2025/pic34.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  
+  </div>
+  
+  <div class="memory locked"
+     data-id="2025-02"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2025/pic13.jpg',
+    'assets/images/2025/pic14.jpg',
+    'assets/images/2025/pic15.jpg',
+    'assets/images/2025/pic16.jpg',
+    'assets/images/2025/pic17.jpg',
+    'assets/images/2025/pic18.jpg',
+    'assets/images/2025/pic19.jpg',
+    'assets/images/2025/pic20.jpg',
+    'assets/images/2025/pic21.jpg',
+  ])">
+      <img src="assets/images/2025/pic17.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  
+  </div>
+    <div class="memory locked"
+     data-id="2025-03"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2025/pic23.jpg',
+    'assets/images/2025/pic25.jpg',
+    'assets/images/2025/pic24.jpg',
+    'assets/images/2025/pic26.jpg',
+    'assets/images/2025/pic27.jpg',
+    'assets/images/2025/pic28.jpg',
+    'assets/images/2025/pic29.jpg',
+    'assets/images/2025/pic30.jpg',
+    'assets/images/2025/pic31.jpg',
+    'assets/images/2025/pic32.jpg',
+    'assets/images/2025/pic1.jpg',
+  ])">
+      <img src="assets/images/2025/pic32.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+
+  <div class="memory locked"
+     data-id="2025-04"
+     onclick="handleMemoryClick(this, [
+    'assets/images/2025/pic2.jpg',
+    'assets/images/2025/pic3.jpg',
+    'assets/images/2025/pic4.jpg',
+    'assets/images/2025/pic.jpg',
+    'assets/images/2025/pic11.jpg',
+    'assets/images/2025/pic42.jpg',
+    'assets/images/2025/pic41.jpg',
+    'assets/images/2025/pic40.jpg',
+    'assets/images/2025/pic37.jpg',
+    'assets/images/2025/pic38.jpg',
+  ])">
+      <img src="assets/images/2025/pic2.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+
+    <div class="memory locked"
+     data-id="2025-05"
+     onclick="handleMemoryClick(this, [
+    'assets/images/placeholders/video-repl-9.jpg',
+    'assets/images/placeholders/video-repl-10.jpg',
+    'assets/images/placeholders/video-repl-11.jpg',
+    'assets/images/placeholders/video-repl-12.jpg',
+    'assets/images/placeholders/video-repl-13.jpg',
+  ])">
+     <img src="assets/images/placeholders/video-repl-14.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+
+    <div class="memory locked"
+     data-id="2025-06"
+     onclick="handleMemoryClick(this, [
+    'assets/images/placeholders/video-repl-15.jpg',
+    'assets/images/placeholders/video-repl-16.jpg',
+    'assets/images/placeholders/video-repl-17.jpg',
+    'assets/images/placeholders/video-repl-18.jpg',
+    'assets/images/placeholders/video-repl-19.jpg',
+    'assets/images/placeholders/video-repl-20.jpg'
+  ])">
+<img src="assets/images/placeholders/video-repl-21.jpg" alt="memory" />
+    <div class="date">Sample Date</div>
+    <div class="desc">Sample caption for John Doe.</div>
+  </div>
+
+
+  <div style="grid-column: 1 / -1; text-align:center; margin:50px 0;">
+  <button id="finalBtn" disabled
+  style="opacity:0.4;"
+  onclick="window.location.href='final.html'">
+  Go to the final page
+</button>
+</div>
+
+
+  <!-- End -->
+</section>
+<!-- 2023 words-->
+<!-- Text-only modal content -->
+<div class="words-modal" id="wordsModal" onclick="closeWordsOnOverlay(event)">
+
+  <div class="words-box">
+  <button class="close-x" onclick="closeWordsModal()">✕</button>
+    <h3>2023</h3>
+
+    <p>Sample lines for a public-friendly note.</p>
+    <p>Replace this with your own message later.</p>
+    <p>Keep it short and readable on mobile.</p>
+    <p>Use this space for context or a story.</p>
+    <p>Break long thoughts into simple lines.</p>
+    <p>Make it easy for readers to follow.</p>
+    <p>John Doe is a placeholder name here.</p>
+    <p>This section can be as long as needed.</p>
+    <p>Try to keep the tone consistent.</p>
+    <p class="soft">End with a soft closing line.</p>
+
+    <button onclick="closeWordsModal()">Continue</button>
+  </div>
+</div>
+
+<!-- Floating music player (starts on first click) -->
+<div class="player" id="player" style="display:none;">
+  <button onclick="prevSong()">⏮</button>
+  <button onclick="togglePlay()" id="playBtn">⏸</button>
+  <button onclick="nextSong()">⏭</button>
+</div>
+
+<!-- Audio element controlled by JS playlist -->
+<audio id="audio"></audio>
+
+<!-- Core JS: slideshow, unlock logic, music controls -->
+<script>
+let slides = [];
+let currentSlide = 0;
+let slideTimer = null;
+let currentMemoryId = null;
+
+const STORAGE_KEY = 'completedMemoriesPublic';
+const completedMemories = JSON.parse(
+  localStorage.getItem(STORAGE_KEY) || '[]'
+);
+
+// unlock memories on load
+const memories = [...document.querySelectorAll('.memory[data-id]')];
+
+memories.forEach((m, i) => {
+  const id = m.dataset.id;
+  if (i === 0 || completedMemories.includes(id)) {
+    m.classList.remove('locked');
+  }
+});
+
+function closeWordsOnOverlay(e) {
+  if (e.target.id === 'wordsModal') {
+    closeWordsModal();
+  }
+}
+
+
+
+function handleMemoryClick(el, media) {
+  if (el.classList.contains('locked')) return;
+  currentMemoryId = el.dataset.id;
+  openModal(media);
+}
+
+function openModal(media) {
+  slides = media;
+  currentSlide = 0;
+  document.getElementById('modal').classList.add('show');
+  buildProgressBar();
+  showSlide();
+}
+
+function buildProgressBar() {
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  slides.forEach(() => {
+    const seg = document.createElement('div');
+    seg.className = 'progress-segment';
+    seg.innerHTML = '<div class="progress-fill"></div>';
+    bar.appendChild(seg);
+  });
+}
+
+function showSlide() {
+  const img = document.getElementById('modalImg');
+  const video = document.getElementById('modalVideo');
+  const fills = document.querySelectorAll('.progress-fill');
+  const src = slides[currentSlide];
+
+  clearTimeout(slideTimer);
+  video.onended = null;
+
+  fills.forEach((f, i) => {
+    f.style.width = i < currentSlide ? '100%' : '0%';
+  });
+
+  img.style.display = 'none';
+  video.style.display = 'none';
+  video.pause();
+
+  if (src.match(/\.(mp4|webm)$/i)) {
+  video.src = src;
+  video.style.display = 'block';
+  video.currentTime = 0;
+
+  video.onloadedmetadata = () => {
+    const duration = video.duration;
+    const fill = fills[currentSlide];
+    fill.style.transition = `width ${duration}s linear`;
+    requestAnimationFrame(() => fill.style.width = '100%');
+    video.play();
+  };
+
+  video.onended = nextSlide;
+}
+ else {
+    img.src = src;
+    img.style.display = 'block';
+
+    fills[currentSlide].style.transition = 'width 2s linear';
+    requestAnimationFrame(() => fills[currentSlide].style.width = '100%');
+
+    slideTimer = setTimeout(nextSlide, 2000);
+  }
+}
+
+function nextSlide() {
+  if (currentSlide < slides.length - 1) {
+    currentSlide++;
+    showSlide();
+  } else {
+    finishMemory();
+  }
+}
+
+function prevSlide() {
+  if (currentSlide > 0) {
+    currentSlide--;
+    showSlide();
+  }
+}
+
+function finishMemory() {
+  if (!completedMemories.includes(currentMemoryId)) {
+    completedMemories.push(currentMemoryId);
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(completedMemories)
+    );
+  }
+
+  unlockNextMemory();
+  closeModal({ target: document.getElementById('modal') });
+  checkFinalUnlock();
+}
+
+function unlockNextMemory() {
+  const memories = [...document.querySelectorAll('.memory[data-id]')];
+  const idx = memories.findIndex(m => m.dataset.id === currentMemoryId);
+  if (memories[idx + 1]) {
+    memories[idx + 1].classList.remove('locked');
+  }
+}
+
+function closeModal(e) {
+  if (e.target.id !== 'modal') return;
+  clearTimeout(slideTimer);
+  document.getElementById('modalVideo').pause();
+  document.getElementById('modal').classList.remove('show');
+}
+
+function checkFinalUnlock() {
+  const required = document.querySelectorAll('.memory[data-id]').length;
+
+  if (completedMemories.length === required) {
+    const btn = document.getElementById('finalBtn');
+    btn.disabled = false;
+    btn.style.opacity = 1;
+  }
+}
+
+document.body.addEventListener('click', startMusicOnce, { once: true });
+
+function startMusicOnce() {
+  player.style.display = 'flex';
+  loadSong();
+  localStorage.setItem('playMusic', 'yes');
+}
+
+
+  /* MUSIC */
+  const playlist = [
+    'assets/music/song1.mp3',
+    'assets/music/song2.mp3',
+    'assets/music/song3.mp3',
+    'assets/music/song4.mp3',
+    'assets/music/song5.mp3'
+  ];
+
+  let current = 0;
+  const audio = document.getElementById('audio');
+  const playBtn = document.getElementById('playBtn');
+  const player = document.getElementById('player');
+
+  function loadSong() {
+    audio.src = playlist[current];
+    audio.play();
+    playBtn.textContent = '⏸';
+  }
+
+  function togglePlay() {
+    if (audio.paused) {
+      audio.play();
+      playBtn.textContent = '⏸';
+    } else {
+      audio.pause();
+      playBtn.textContent = '▶';
+    }
+  }
+
+  function nextSong() {
+    current = (current + 1) % playlist.length;
+    loadSong();
+  }
+
+  function prevSong() {
+    current = (current - 1 + playlist.length) % playlist.length;
+    loadSong();
+  }
+
+  audio.addEventListener('ended', nextSong);
+
+  if (localStorage.getItem('playMusic') === 'yes') {
+    player.style.display = 'flex';
+    loadSong();
+  }
+
+function openWords() {
+  document.getElementById('wordsModal').classList.add('show');
+}
+
+function closeWordsModal() {
+  document.getElementById('wordsModal').classList.remove('show');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeWordsModal();
+  }
+});
+
+
+</script>
+
+</body>
+</html>

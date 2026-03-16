@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lock</title>
+  <style>
+    /* General */
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #ffe4e1;
+      margin: 0;
+    }
+
+    .question {
+      display: none;
+      margin-bottom: 20px;
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+
+    input[type=text] {
+      padding: 8px 12px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 1.1rem;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      background: #ff5e62;
+      color: #fff;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+    }
+
+    .error {
+      color: red;
+      display: none;
+      margin-top: 10px;
+    }
+
+    .music-toggle {
+      margin-top: 15px;
+      font-size: 1rem;
+    }
+
+    .music-toggle input {
+      margin-right: 8px;
+    }
+
+    @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+
+    
+  </style>
+</head>
+<body>
+
+  <!-- Questions gate: simple demo prompts -->
+  <div id="q1Container" class="question">
+    <label>1️⃣ What is the demo keyword?</label>
+    <input type="text" id="q1" />
+  </div>
+
+  <div id="q2Container" class="question">
+    <label>2️⃣ What name is used publicly?</label>
+    <input type="text" id="q2" />
+  </div>
+
+  <div id="q3Container" class="question">
+    <label>3️⃣ Type the demo keyword to continue.</label>
+    <input type="text" id="q3" />
+
+  </div>
+
+  <!-- Submit / advance -->
+  <button onclick="checkAnswer()">Next</button>
+  <div id="errorMsg" class="error">Please try again.</div>
+
+  <!-- Core JS: validate answers and route to timeline -->
+  <script>
+    // Questions & answers
+    const questions = [
+      { q: "What is the demo keyword?", a: "demo" },
+      { q: "What name is used publicly?", a: "john doe" },
+      { q: "Type the demo keyword to continue.", a: "demo" }
+    ];
+
+    let currentQ = 0;
+
+    // Show only the current question
+  function showQuestion(index) {
+  questions.forEach((_, i) => {
+    const container = document.getElementById('q' + (i + 1) + 'Container');
+    container.style.display = i === index ? 'block' : 'none';
+
+    if (i === index) {
+      const input = container.querySelector('input[type="text"]');
+      input.focus();
+      input.value = '';
+    }
+  });
+
+  document.getElementById('errorMsg').style.display = 'none';
+}
+
+
+    // Check answer and move to next question
+    function checkAnswer() {
+      const userAns = document.getElementById('q'+(currentQ+1)).value.trim().toLowerCase();
+      if(userAns === questions[currentQ].a) {
+        currentQ++;
+        if(currentQ < questions.length) {
+          showQuestion(currentQ);
+        } else {
+          // Last question done → store music preference & go to home
+      // Show rules popup
+document.getElementById('rulesModal').style.display = 'flex';
+
+
+        }
+      } else {
+        document.getElementById('errorMsg').style.display = 'block';
+      }
+    }
+
+    // Initialize first question
+    showQuestion(currentQ);
+
+  // Allow Enter key to act like clicking "Next"
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      checkAnswer();
+    }
+  });
+  function acceptRules() {
+  const checked = document.getElementById('rulesCheckModal').checked;
+  const error = document.getElementById('rulesError');
+
+  if (!checked) {
+    error.style.display = 'block';
+    return;
+  }
+
+  window.location.href = 'home.html';
+}
+
+  </script>
+<!-- Rules Modal: public-friendly usage notes -->
+<div id="rulesModal" style="
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.6);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:999;
+">
+  <div style="
+    background:#fff;
+    color:#333;
+    padding:30px;
+    border-radius:20px;
+    max-width:420px;
+    width:85%;
+    text-align:center;
+    animation: fadeIn 0.4s ease;
+  ">
+    <h3 style="margin-bottom:15px;">Before you continue</h3>
+
+    <p style="font-size:0.95rem; line-height:1.6; opacity:0.85;">
+      This is a public demo for a layout.<br><br>
+      Everything here is placeholder content.<br><br>
+      Replace text and media with your own.
+    </p>
+
+    <p style="font-size:0.9rem; margin-top:15px; opacity:0.8;">
+      • View each memory to unlock the next<br>
+      • Audio is optional<br>
+      • Use this as a learning template
+    </p>
+
+    <div style="margin:20px 0;">
+      <input type="checkbox" id="rulesCheckModal" />
+      <label for="rulesCheckModal" style="font-size:0.9rem;">
+        I’ve read this, and I’m ready
+      </label>
+    </div>
+
+    <button onclick="acceptRules()" style="
+      padding:10px 24px;
+      border-radius:25px;
+      border:none;
+      background:#ff5e62;
+      color:#fff;
+      font-size:1rem;
+      cursor:pointer;
+    ">
+      Continue
+    </button>
+
+    <p id="rulesError" style="
+      color:red;
+      font-size:0.85rem;
+      margin-top:10px;
+      display:none;
+    ">
+      Please read and accept first
+    </p>
+  </div>
+</div>
+
+</body>
+</html>

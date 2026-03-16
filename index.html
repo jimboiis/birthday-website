@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome</title>
+
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #ffe4e1;
+      margin: 0;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: #555;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #btnContainer {
+      display: flex;
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    button {
+      border: none;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      font-size: 1.2rem;
+      padding: 14px 30px;
+    }
+
+    #yesBtn {
+      background: #ff5e62;
+      color: white;
+      transform: scale(1);
+    }
+
+    #noBtn {
+      background: #ccc;
+      color: #333;
+      transform: scale(1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Welcome headline -->
+  <h1>
+    Welcome, John Doe<br>
+    Ready to explore the layout?
+  </h1>
+
+  <!-- Dynamic note changes on "No" clicks -->
+  <div class="note" id="noteText">Need a nudge?</div>
+
+  <!-- CTA buttons -->
+  <div id="btnContainer">
+    <button id="yesBtn" onclick="goNext()">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+
+  <!-- Core JS: playful Yes/No behavior and routing -->
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const note = document.getElementById('noteText');
+
+    let noClicks = 0;
+
+    const notes = [
+      "Need a nudge?",
+      "Give it a try.",
+      "Almost there.",
+      "This is just a demo.",
+      "Go ahead and continue.",
+      "Thanks for checking it out."
+    ];
+
+    noBtn.addEventListener('click', () => {
+      noClicks++;
+
+      // shrink NO
+      const noScale = Math.max(0.4, 1 - noClicks * 0.15);
+      noBtn.style.transform = `scale(${noScale})`;
+
+      // grow YES
+      const yesScale = 1 + noClicks * 0.15;
+      yesBtn.style.transform = `scale(${yesScale})`;
+
+      // show note
+      note.textContent = notes[Math.min(noClicks, notes.length - 1)];
+      note.style.opacity = 1;
+
+      // eventually disable no
+      if (noScale <= 0.45) {
+        noBtn.disabled = true;
+        noBtn.style.opacity = 0.5;
+      }
+    });
+
+    function goNext() {
+      window.location.href = 'lock.html';
+    }
+  </script>
+
+</body>
+</html>
